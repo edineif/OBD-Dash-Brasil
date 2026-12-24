@@ -97,10 +97,10 @@ import com.obddash.UiState
 import java.io.File
 
 enum class Tab(val label: String, val icon: ImageVector) {
-    Live("Live", Icons.Default.Home),
-    Sensors("Sensors", Icons.AutoMirrored.Filled.List),
-    Codes("Codes", Icons.Default.Warning),
-    Trips("Trips", Icons.Default.Place),
+    Live("Ao vivo", Icons.Default.Home),
+    Sensors("Sensores", Icons.AutoMirrored.Filled.List),
+    Codes("Diagnóstico", Icons.Default.Warning),
+    Trips("Viagens", Icons.Default.Place),
 }
 
 @Composable
@@ -328,17 +328,17 @@ private fun TabIcon(t: Tab, s: UiState, tint: Color) {
 
 private fun shareCsv(context: Context, file: File?) {
     if (file == null) {
-        Toast.makeText(context, "This trip has no logged data yet.", Toast.LENGTH_SHORT).show()
+        Toast.makeText(context, "Esta viagem ainda não possui dados registrados.", Toast.LENGTH_SHORT).show()
         return
     }
     val uri = FileProvider.getUriForFile(context, "${context.packageName}.files", file)
     val send = Intent(Intent.ACTION_SEND).apply {
         type = "text/csv"
         putExtra(Intent.EXTRA_STREAM, uri)
-        putExtra(Intent.EXTRA_SUBJECT, "OBD Dash trip log")
+        putExtra(Intent.EXTRA_SUBJECT, "Registro de viagem - OBD Dash")
         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     }
-    context.startActivity(Intent.createChooser(send, "Export trip log"))
+    context.startActivity(Intent.createChooser(send, "Exportar registro da viagem"))
 }
 
 // ---------------------------------------------------------------- top bar
@@ -373,7 +373,7 @@ private fun TopBar(s: UiState, onProfile: () -> Unit, onDisconnect: () -> Unit) 
                     .clickable(onClick = onDisconnect),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(Icons.Default.Close, contentDescription = "Disconnect", tint = DashColors.Muted, modifier = Modifier.size(18.dp))
+                Icon(Icons.Default.Close, contentDescription = "Desconectar", tint = DashColors.Muted, modifier = Modifier.size(18.dp))
             }
         }
         Spacer(Modifier.width(8.dp))
@@ -396,10 +396,10 @@ private fun TopBar(s: UiState, onProfile: () -> Unit, onDisconnect: () -> Unit) 
 private fun StatusPill(s: UiState) {
     val (color, text) = when (s.conn) {
         ConnState.Connected -> DashColors.Green to
-            (if (s.demo) "Demo" else s.profile.carTitle.ifBlank { s.deviceName ?: "Connected" })
-        ConnState.Connecting -> DashColors.Amber to "Connecting"
-        ConnState.Error -> DashColors.Red to "Error"
-        ConnState.Idle -> DashColors.Muted to "Offline"
+            (if (s.demo) "Demonstração" else s.profile.carTitle.ifBlank { s.deviceName ?: "Conectado" })
+        ConnState.Connecting -> DashColors.Amber to "Conectando"
+        ConnState.Error -> DashColors.Red to "Erro"
+        ConnState.Idle -> DashColors.Muted to "Desconectado"
     }
     Row(
         Modifier
@@ -457,17 +457,17 @@ private fun ConnectScreen(
 
             if (!batteryOk) {
                 DashCard(accent = DashColors.Amber) {
-                    Text("Keep trips recording", style = MaterialTheme.typography.titleMedium, color = DashColors.Amber)
+                    Text("Mantenha o registro das viagens ativo", style = MaterialTheme.typography.titleMedium, color = DashColors.Amber)
                     Text(
-                        "Android may stop OBD Dash while you use other apps, which cuts trips short. " +
-                            "Allow it to run in the background. On OPPO, Realme and OnePlus phones, also turn on " +
-                            "“Allow background activity” in the app's battery settings.",
+                        "O Android pode interromper o OBD Dash enquanto você usa outros aplicativos, encerrando as viagens antes da hora. " +
+                            "Permita que ele funcione em segundo plano. Em celulares OPPO, Realme e OnePlus, ative também a opção " +
+                            "“Permitir atividade em segundo plano” nas configurações de bateria do aplicativo.",
                         color = DashColors.Text.copy(alpha = 0.85f),
                         style = MaterialTheme.typography.bodyMedium,
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        GradientButton("Allow", onFixBattery, Modifier.weight(1f))
-                        GhostButton("App settings", onOpenAppSettings, Modifier.weight(1f))
+                        GradientButton("Permitir", onFixBattery, Modifier.weight(1f))
+                        GhostButton("Configurações do aplicativo", onOpenAppSettings, Modifier.weight(1f))
                     }
                 }
             }
@@ -480,13 +480,13 @@ private fun ConnectScreen(
                     Avatar(s.profile, 40)
                     Spacer(Modifier.width(14.dp))
                     Column(Modifier.weight(1f)) {
-                        Text("Add driver & car info", fontWeight = FontWeight.SemiBold)
+                        Text("Adicionar dados do motorista e do veículo", fontWeight = FontWeight.SemiBold)
                         Text(
-                            "Name your car, set fuel type, tank size and redline.",
+                            "Informe o nome do veículo, o tipo de combustível, a capacidade do tanque e o limite de RPM.",
                             color = DashColors.Muted, style = MaterialTheme.typography.bodySmall,
                         )
                     }
-                    Text("Set up", color = DashColors.Accent2, style = MaterialTheme.typography.labelLarge)
+                    Text("Configurar", color = DashColors.Accent2, style = MaterialTheme.typography.labelLarge)
                 }
             }
 
@@ -497,9 +497,9 @@ private fun ConnectScreen(
                             Modifier.size(26.dp), strokeWidth = 3.dp, color = DashColors.Amber, trackColor = DashColors.Track,
                         )
                         Spacer(Modifier.width(14.dp))
-                        Text(s.message ?: "Connecting…", Modifier.weight(1f), fontWeight = FontWeight.Medium)
+                        Text(s.message ?: "Conectando…", Modifier.weight(1f), fontWeight = FontWeight.Medium)
                         Text(
-                            "Cancel",
+                            "Cancelar",
                             color = DashColors.Muted,
                             fontWeight = FontWeight.SemiBold,
                             modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable(onClick = onCancel).padding(8.dp),
@@ -507,45 +507,45 @@ private fun ConnectScreen(
                     }
                 }
                 ConnState.Error -> DashCard(accent = DashColors.Red) {
-                    Text("Couldn't connect", style = MaterialTheme.typography.titleMedium, color = DashColors.Red)
+                    Text("Não foi possível conectar", style = MaterialTheme.typography.titleMedium, color = DashColors.Red)
                     Text(s.message ?: "", color = DashColors.Text.copy(alpha = 0.85f), style = MaterialTheme.typography.bodyMedium)
                     s.lastAddress?.let { addr ->
-                        GhostButton("Try again", onClick = { onConnect(addr) }, color = DashColors.Red)
+                        GhostButton("Tentar novamente", onClick = { onConnect(addr) }, color = DashColors.Red)
                     }
                 }
                 else -> {}
             }
 
             when {
-                !s.bluetoothAvailable -> DashCard { Text("This device doesn't have Bluetooth.") }
+                !s.bluetoothAvailable -> DashCard { Text("Este dispositivo não possui Bluetooth.") }
                 !hasPermission -> DashCard {
-                    Text("Allow Bluetooth", style = MaterialTheme.typography.titleMedium)
+                    Text("Permitir acesso ao Bluetooth", style = MaterialTheme.typography.titleMedium)
                     Text(
-                        "OBD Dash needs the Nearby devices permission to talk to your OBD-II adapter.",
+                        "O OBD Dash precisa da permissão de Dispositivos por perto para se comunicar com seu adaptador OBD-II.",
                         color = DashColors.Muted,
                     )
-                    GradientButton("Grant permission", onRequestPermission, Modifier.fillMaxWidth())
+                    GradientButton("Conceder permissão", onRequestPermission, Modifier.fillMaxWidth())
                 }
                 !s.bluetoothOn -> DashCard {
-                    Text("Bluetooth is off", style = MaterialTheme.typography.titleMedium)
-                    Text("Turn it on to find your adapter.", color = DashColors.Muted)
-                    GradientButton("Turn on Bluetooth", onEnableBluetooth, Modifier.fillMaxWidth())
+                    Text("O Bluetooth está desligado", style = MaterialTheme.typography.titleMedium)
+                    Text("Ative o Bluetooth para localizar seu adaptador.", color = DashColors.Muted)
+                    GradientButton("Ativar Bluetooth", onEnableBluetooth, Modifier.fillMaxWidth())
                 }
                 else -> DeviceList(s, onConnect, onOpenSettings)
             }
 
             Spacer(Modifier.height(4.dp))
-            GhostButton("Try demo mode", onDemo, Modifier.fillMaxWidth(), color = DashColors.Accent)
+            GhostButton("Experimentar modo de demonstração", onDemo, Modifier.fillMaxWidth(), color = DashColors.Accent)
 
             Row(
                 Modifier.fillMaxWidth().glass().padding(16.dp),
                 verticalAlignment = Alignment.Top,
             ) {
-                Pill("Tip", DashColors.Accent2)
+                Pill("Dica", DashColors.Accent2)
                 Spacer(Modifier.width(12.dp))
                 Text(
-                    "Plug the adapter into the OBD-II port (usually under the steering wheel), turn the ignition on, " +
-                        "then pair it in Android Bluetooth settings. The PIN is usually 1234 or 0000.",
+                    "Conecte o adaptador à porta OBD-II (geralmente abaixo do volante), ligue a ignição " +
+                        "e faça o pareamento nas configurações de Bluetooth do Android. O PIN geralmente é 1234 ou 0000.",
                     color = DashColors.Muted,
                     style = MaterialTheme.typography.bodySmall,
                 )
@@ -566,9 +566,9 @@ private fun Hero(s: UiState) {
             val car = s.profile.carTitle
             Text(
                 when {
-                    s.conn == ConnState.Connecting -> "Connecting…"
-                    first.isNotEmpty() -> "Hi, $first"
-                    else -> "Connect your car"
+                    s.conn == ConnState.Connecting -> "Conectando…"
+                    first.isNotEmpty() -> "Olá, $first"
+                    else -> "Conecte seu veículo"
                 },
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold,
@@ -576,8 +576,8 @@ private fun Hero(s: UiState) {
             )
             Spacer(Modifier.height(6.dp))
             Text(
-                if (car.isNotEmpty()) "Pick your adapter below to connect to your $car."
-                else "Pick your OBD-II adapter below for live gauges, sensor data, trouble codes and trip logs.",
+                if (car.isNotEmpty()) "Selecione seu adaptador abaixo para conectar ao seu veículo: $car."
+                else "Selecione seu adaptador OBD-II abaixo para visualizar os medidores em tempo real, os dados dos sensores, os códigos de falha e os registros de viagem.",
                 color = DashColors.Muted,
                 style = MaterialTheme.typography.bodyMedium,
             )
@@ -610,9 +610,9 @@ private fun HeroRing(modifier: Modifier) {
 
 @Composable
 private fun DeviceList(s: UiState, onConnect: (String) -> Unit, onOpenSettings: () -> Unit) {
-    SectionLabel("Paired adapters") {
+    SectionLabel("Adaptadores pareados") {
         Text(
-            "Pair new",
+            "Parear novo",
             color = DashColors.Accent,
             style = MaterialTheme.typography.labelLarge,
             modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable(onClick = onOpenSettings).padding(6.dp),
@@ -620,12 +620,12 @@ private fun DeviceList(s: UiState, onConnect: (String) -> Unit, onOpenSettings: 
     }
     if (s.pairedDevices.isEmpty()) {
         DashCard {
-            Text("No paired devices yet", style = MaterialTheme.typography.titleMedium)
+            Text("Nenhum dispositivo pareado", style = MaterialTheme.typography.titleMedium)
             Text(
-                "Pair your OBD-II adapter in Bluetooth settings, then come back here.",
+                "Pareie seu adaptador OBD-II nas configurações de Bluetooth e volte para esta tela.",
                 color = DashColors.Muted,
             )
-            GradientButton("Open Bluetooth settings", onOpenSettings, Modifier.fillMaxWidth())
+            GradientButton("Abrir configurações do Bluetooth", onOpenSettings, Modifier.fillMaxWidth())
         }
         return
     }
@@ -676,7 +676,7 @@ private fun DeviceRow(d: PairedDevice, s: UiState, onConnect: (String) -> Unit) 
             )
             Text(d.address, color = DashColors.Muted, fontFamily = FontFamily.Monospace, fontSize = 11.sp)
         }
-        if (d.address == s.lastAddress) Pill("Last used", DashColors.Green)
+        if (d.address == s.lastAddress) Pill("Usado recentemente", DashColors.Green)
         else if (d.likelyObd) Pill("OBD", DashColors.Accent)
     }
 }
