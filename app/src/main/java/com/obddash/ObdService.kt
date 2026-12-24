@@ -48,8 +48,8 @@ class ObdService : Service() {
         super.onCreate()
         val nm = getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(
-            NotificationChannel(CHANNEL, "Car connection", NotificationManager.IMPORTANCE_LOW).apply {
-                description = "Shown while OBD Dash is connected to your car and recording a trip"
+            NotificationChannel(CHANNEL, "Conexão com o veículo", NotificationManager.IMPORTANCE_LOW).apply {
+                description = "Exibido enquanto o OBD Dash está conectado ao veículo e registra uma viagem"
                 setShowBadge(false)
             }
         )
@@ -135,17 +135,17 @@ class ObdService : Service() {
     }
 
     private fun buildNotification(s: UiState): Notification {
-        val car = s.profile.carTitle.ifBlank { s.deviceName ?: "your car" }
+        val car = s.profile.carTitle.ifBlank { s.deviceName ?: "seu veículo" }
         val title = when {
-            s.demo -> "Demo mode"
-            s.conn == ConnState.Connected -> "Connected to $car"
-            else -> s.message ?: "Connecting to $car…"
+            s.demo -> "Modo de demonstração"
+            s.conn == ConnState.Connected -> "Conectado a $car"
+            else -> s.message ?: "Conectando a $car…"
         }
         val text = if (s.recordingTripId != null) {
             val km = s.tripDistanceKm
-            "Recording trip · " + if (s.imperial) "%.1f mi".format(km * 0.621371) else "%.1f km".format(km)
+            "Registrando viagem · " + if (s.imperial) "%.1f mi".format(km * 0.621371) else "%.1f km".format(km)
         } else {
-            "Tap to open the dashboard"
+            "Toque para abrir o painel"
         }
         val open = PendingIntent.getActivity(
             this, 0,
@@ -162,7 +162,7 @@ class ObdService : Service() {
             .setContentTitle(title)
             .setContentText(text)
             .setContentIntent(open)
-            .addAction(0, "Disconnect", disconnect)
+            .addAction(0, "Desconectar", disconnect)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setSilent(true)
