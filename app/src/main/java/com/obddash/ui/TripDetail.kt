@@ -105,10 +105,10 @@ fun TripDetailScreen(
     profile: Profile,
     imperial: Boolean,
     recording: Boolean,
-    liveDistânciaKm: Double,
+    liveDistanceKm: Double,
     onBack: () -> Unit,
     onShare: () -> Unit,
-    onExcluir: () -> Unit,
+    onDelete: () -> Unit,
 ) {
     BackHandler(onBack = onBack)
 
@@ -133,7 +133,7 @@ fun TripDetailScreen(
     ) {
         Column(Modifier.widthIn(max = 720.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Header(trip, recording, onBack)
-            Summary(trip, log, profile, imperial, recording, liveDistânciaKm)
+            Summary(trip, log, profile, imperial, recording, liveDistanceKm)
 
             val l = log
             if (l != null) RouteCard(l, imperial, scrub)
@@ -151,7 +151,7 @@ fun TripDetailScreen(
 
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 GhostButton("Exportar CSV", onShare, Modifier.weight(1f))
-                if (!recording) GhostButton("Excluir", onExcluir, Modifier.weight(1f), color = DashColors.Red)
+                if (!recording) GhostButton("Excluir", onDelete, Modifier.weight(1f), color = DashColors.Red)
             }
             Spacer(Modifier.height(8.dp))
         }
@@ -182,8 +182,8 @@ private fun Header(trip: Trip, recording: Boolean, onBack: () -> Unit) {
 }
 
 @Composable
-private fun Summary(trip: Trip, log: TripLog?, profile: Profile, imperial: Boolean, recording: Boolean, liveDistânciaKm: Double) {
-    val distance = if (recording) liveDistânciaKm else trip.distanceKm
+private fun Summary(trip: Trip, log: TripLog?, profile: Profile, imperial: Boolean, recording: Boolean, liveDistanceKm: Double) {
+    val distance = if (recording) liveDistanceKm else trip.distanceKm
     val idleSeconds = (trip.durationSeconds - trip.movingSeconds).coerceAtLeast(0)
     val avgRpm = log?.rpm?.filter { !it.isNaN() && it > 0 }?.takeIf { it.isNotEmpty() }?.average()
     val maxCoolant = log?.coolant?.filter { !it.isNaN() }?.maxOrNull()
@@ -198,8 +198,8 @@ private fun Summary(trip: Trip, log: TripLog?, profile: Profile, imperial: Boole
             Stat("Em marcha lenta", Fmt.duration(idleSeconds), Modifier.weight(1f))
         }
         Row {
-            Stat("Velocidade média", Fmt.speed(trip.avgVelocidadeKmh, imperial), Modifier.weight(1f))
-            Stat("Velocidade máxima", Fmt.speed(trip.maxVelocidadeKmh.toDouble(), imperial), Modifier.weight(1f))
+            Stat("Velocidade média", Fmt.speed(trip.avgSpeedKmh, imperial), Modifier.weight(1f))
+            Stat("Velocidade máxima", Fmt.speed(trip.maxSpeedKmh.toDouble(), imperial), Modifier.weight(1f))
             Stat("Max RPM", "%.0f".format(trip.maxRpm), Modifier.weight(1f))
         }
         Row {
@@ -321,7 +321,7 @@ private fun Charts(trip: Trip, log: TripLog, imperial: Boolean, events: List<Dri
             Row(Modifier.fillMaxWidth()) {
                 Text("0:00", color = DashColors.Muted, style = MaterialTheme.typography.labelSmall, modifier = Modifier.weight(1f))
                 Text(clock(duration / 2), color = DashColors.Muted, style = MaterialTheme.typography.labelSmall)
-                Text(clock(duration), color = DashColors.Muted, style = MaterialTheme.typography.labelSmall, modifier = Modifier.weight(1f), textAlign = TextAlign.Fim)
+                Text(clock(duration), color = DashColors.Muted, style = MaterialTheme.typography.labelSmall, modifier = Modifier.weight(1f), textAlign = TextAlign.End)
             }
         }
     }
@@ -389,7 +389,7 @@ private fun TripChart(
             }
             .pointerInput(elapsed) {
                 detectHorizontalDragGestures(
-                    onDragInício = { onScrub(indexAt(it.x, size.width.toFloat())) },
+                    onDragStart = { onScrub(indexAt(it.x, size.width.toFloat())) },
                 ) { change, _ -> onScrub(indexAt(change.position.x, size.width.toFloat())) }
             }
     ) {
