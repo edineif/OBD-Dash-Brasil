@@ -67,7 +67,7 @@ fun Dashboard(s: UiState) {
         ) {
             ArcGauge(
                 value = rpm, min = 0f, max = s.profile.rpmGaugeMax, majorStep = 1000f,
-                label = "Engine", unit = "rpm", tickDivisor = 1000f, redline = redline,
+                label = "Motor", unit = "rpm", tickDivisor = 1000f, redline = redline,
                 modifier = Modifier.fillMaxWidth(),
             )
         }
@@ -83,7 +83,7 @@ fun Dashboard(s: UiState) {
                 value = speed, min = 0f,
                 max = if (s.imperial) 160f else 240f,
                 majorStep = if (s.imperial) 20f else 40f,
-                label = "Speed", unit = if (s.imperial) "mph" else "km/h",
+                label = "Velocidade", unit = if (s.imperial) "mph" else "km/h",
                 modifier = Modifier.fillMaxWidth(),
             )
         }
@@ -143,7 +143,7 @@ private fun GaugeWithGraph(
             modifier = Modifier.fillMaxWidth().height(34.dp).padding(horizontal = 6.dp),
         )
         Text(
-            "LAST 60 S",
+            "ÚLTIMOS 60 S",
             color = DashColors.Muted.copy(alpha = 0.7f),
             style = MaterialTheme.typography.labelSmall,
             fontSize = 9.sp,
@@ -224,8 +224,8 @@ private fun StatusLine(s: UiState) {
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         s.protocol?.let { StatusChip(it, DashColors.Muted) }
-        if (!s.demo) StatusChip("%.1f readings/s".format(s.readingsPerSec), DashColors.Accent)
-        if (s.recordingTripId != null) StatusChip("● Trip ${Fmt.distance(s.tripDistanceKm, s.imperial)}", DashColors.Red)
+        if (!s.demo) StatusChip("%.1f leituras/s".format(s.readingsPerSec), DashColors.Accent)
+        if (s.recordingTripId != null) StatusChip("● Viagem ${Fmt.distance(s.tripDistanceKm, s.imperial)}", DashColors.Red)
     }
 }
 
@@ -250,7 +250,7 @@ internal fun buildTiles(s: UiState): List<TileData> {
     val tiles = mutableListOf<TileData>()
     val v = s.voltage
     tiles += TileData(
-        label = "Battery",
+        label = "Bateria",
         value = v?.let { "%.1f".format(it) } ?: "--",
         unit = "V",
         historyKey = VOLTAGE_KEY,
@@ -283,7 +283,7 @@ internal fun buildTiles(s: UiState): List<TileData> {
     // so only with a MAF sensor.
     if (Pid.MAF in s.supported) {
         tiles += TileData(
-            label = "Instant economy",
+            label = "Consumo instantâneo",
             value = s.instantKmPerLiter?.let { "%.1f".format(if (s.imperial) it * KM_PER_L_TO_MPG else it) } ?: "--",
             unit = if (s.imperial) "mpg" else "km/L",
             historyKey = FUEL_INSTANT_KEY,
@@ -291,7 +291,7 @@ internal fun buildTiles(s: UiState): List<TileData> {
         )
         val kmL = s.tripKmPerLiter
         tiles += TileData(
-            label = "Trip fuel avg",
+            label = "Consumo médio da viagem",
             value = kmL?.let { "%.1f".format(if (s.imperial) it * KM_PER_L_TO_MPG else it) } ?: "--",
             unit = if (s.imperial) "mpg" else "km/L",
             historyKey = FUEL_AVG_KEY,
