@@ -98,56 +98,56 @@ fun ProfileScreen(
                         .clickable(onClick = onClose),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = DashColors.Text, modifier = Modifier.size(20.dp))
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Voltar", tint = DashColors.Text, modifier = Modifier.size(20.dp))
                 }
                 Spacer(Modifier.width(14.dp))
-                Text("Profile", style = MaterialTheme.typography.titleLarge)
+                Text("Perfil", style = MaterialTheme.typography.titleLarge)
             }
 
             ProfileHeader(p)
 
-            SectionLabel("Driver")
-            Field("Your name", p.driverName, { onChange(p.copy(driverName = it)) }, capitalization = KeyboardCapitalization.Words)
+            SectionLabel("Motorista")
+            Field("Seu nome", p.driverName, { onChange(p.copy(driverName = it)) }, capitalization = KeyboardCapitalization.Words)
 
-            SectionLabel("Car")
+            SectionLabel("Veículo")
             Field(
-                "Nickname", p.nickname, { onChange(p.copy(nickname = it)) },
-                placeholder = "e.g. Daily, The Beast", capitalization = KeyboardCapitalization.Words,
+                "Apelido", p.nickname, { onChange(p.copy(nickname = it)) },
+                placeholder = "Ex.: Carro do dia a dia", capitalization = KeyboardCapitalization.Words,
             )
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Field("Make", p.make, { onChange(p.copy(make = it)) }, Modifier.weight(1f), capitalization = KeyboardCapitalization.Words)
-                Field("Model", p.model, { onChange(p.copy(model = it)) }, Modifier.weight(1f), capitalization = KeyboardCapitalization.Words)
+                Field("Marca", p.make, { onChange(p.copy(make = it)) }, Modifier.weight(1f), capitalization = KeyboardCapitalization.Words)
+                Field("Modelo", p.model, { onChange(p.copy(model = it)) }, Modifier.weight(1f), capitalization = KeyboardCapitalization.Words)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Field(
-                    "Year", p.year, { v -> onChange(p.copy(year = v.filter { it.isDigit() }.take(4))) }, Modifier.weight(1f),
+                    "Ano", p.year, { v -> onChange(p.copy(year = v.filter { it.isDigit() }.take(4))) }, Modifier.weight(1f),
                     keyboardType = KeyboardType.Number,
                 )
                 Field(
-                    "Plate", p.plate, { onChange(p.copy(plate = it.uppercase().take(12))) }, Modifier.weight(1f),
+                    "Placa", p.plate, { onChange(p.copy(plate = it.uppercase().take(12))) }, Modifier.weight(1f),
                     capitalization = KeyboardCapitalization.Characters,
                 )
             }
 
             VinCard(s, onChange, onReadVin)
 
-            SectionLabel("Fuel")
+            SectionLabel("Combustível")
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FuelType.entries.forEach { f ->
                     Segment(f.label, selected = p.fuel == f, modifier = Modifier.weight(1f)) { onChange(p.copy(fuel = f)) }
                 }
             }
             Text(
-                "Used for fuel-used and economy estimates on trips.",
+                "Usado para estimar o combustível consumido e o consumo nas viagens.",
                 color = DashColors.Muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(start = 4.dp),
             )
 
-            SectionLabel("Fuel price")
+            SectionLabel("Preço do combustível")
             // A price keeps the unit it was typed in; a blank one follows the current units.
             val priceUnit = if (p.fuelPrice.isBlank()) (if (s.imperial) "gal" else "L") else p.fuelPriceUnit
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Field(
-                    if (priceUnit == "gal") "Price per gallon" else "Price per litre",
+                    if (priceUnit == "gal") "Preço por galão" else "Preço por litro",
                     p.fuelPrice,
                     { onChange(p.copy(fuelPrice = decimal(it, 9), fuelPriceUnit = priceUnit)) },
                     Modifier.weight(1f),
@@ -155,70 +155,70 @@ fun ProfileScreen(
                     placeholder = "0.00",
                 )
                 Field(
-                    "Currency", p.currency, { onChange(p.copy(currency = it.trim().take(4))) }, Modifier.width(120.dp),
+                    "Moeda", p.currency, { onChange(p.copy(currency = it.trim().take(4))) }, Modifier.width(120.dp),
                     placeholder = p.copy(currency = "").currencySymbol, capitalization = KeyboardCapitalization.Characters,
                 )
             }
             Text(
-                "Used to work out what each trip cost. Each trip keeps the price set when it was recorded; " +
-                    "trips from before a price was set use the current one.",
+                "Usado para calcular o custo de cada viagem. Cada viagem mantém o preço definido no momento do registro; " +
+                    "viagens registradas antes da definição de um preço usam o valor atual.",
                 color = DashColors.Muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(start = 4.dp),
             )
 
-            SectionLabel("Engine & tank")
+            SectionLabel("Motor e tanque")
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Field(
-                    "Engine (L)", p.engineLitres, { onChange(p.copy(engineLitres = decimal(it))) }, Modifier.weight(1f),
+                    "Motor (L)", p.engineLitres, { onChange(p.copy(engineLitres = decimal(it))) }, Modifier.weight(1f),
                     keyboardType = KeyboardType.Decimal, placeholder = "1.8",
                 )
                 Field(
-                    "Tank (L)", p.tankLitres, { onChange(p.copy(tankLitres = decimal(it))) }, Modifier.weight(1f),
+                    "Tanque (L)", p.tankLitres, { onChange(p.copy(tankLitres = decimal(it))) }, Modifier.weight(1f),
                     keyboardType = KeyboardType.Decimal, placeholder = "50",
                 )
             }
             Field(
-                "Redline (rpm)", p.redline, { v -> onChange(p.copy(redline = v.filter { it.isDigit() }.take(5))) },
-                keyboardType = KeyboardType.Number, placeholder = "%.0f (default)".format(p.copy(redline = "").redlineRpm),
+                "Limite de rotação (RPM)", p.redline, { v -> onChange(p.copy(redline = v.filter { it.isDigit() }.take(5))) },
+                keyboardType = KeyboardType.Number, placeholder = "%.0f (padrão)".format(p.copy(redline = "").redlineRpm),
             )
             Text(
-                "Sets where the tachometer's red zone starts. Tank size adds litres remaining to the fuel tile.",
+                "Define onde começa a faixa vermelha do conta-giros. A capacidade do tanque permite exibir a quantidade estimada de combustível restante.",
                 color = DashColors.Muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(start = 4.dp),
             )
 
-            SectionLabel("Units")
+            SectionLabel("Unidades")
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Segment("Metric · km/h °C", selected = !s.imperial, modifier = Modifier.weight(1f)) { onImperial(false) }
+                Segment("Métrico · km/h °C", selected = !s.imperial, modifier = Modifier.weight(1f)) { onImperial(false) }
                 Segment("Imperial · mph °F", selected = s.imperial, modifier = Modifier.weight(1f)) { onImperial(true) }
             }
 
-            SectionLabel("App theme")
+            SectionLabel("Tema do aplicativo")
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 AppTheme.entries.forEach { t ->
                     Segment(t.label, selected = s.appTheme == t, modifier = Modifier.weight(1f)) { onAppTheme(t) }
                 }
             }
             Text(
-                "Colours for the phone app. System follows your phone's dark mode setting. " +
-                    "The car screen has its own theme below.",
+                "Cores do aplicativo no celular. A opção Sistema acompanha a configuração de tema do seu telefone. " +
+                    "A tela do veículo possui um tema próprio, configurado abaixo.",
                 color = DashColors.Muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(start = 4.dp),
             )
 
-            SectionLabel("Android Auto theme")
+            SectionLabel("Tema do Android Auto")
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 CarTheme.entries.forEach { t ->
                     Segment(t.label, selected = s.carTheme == t, modifier = Modifier.weight(1f)) { onCarTheme(t) }
                 }
             }
             Text(
-                "Auto switches the car dashboard to day or night colours when your headlights come on, " +
-                    "following the car's own day/night setting. You can also change it from the car screen.",
+                "Automático alterna o painel do veículo entre as cores diurnas e noturnas quando os faróis são ligados, " +
+                    "seguindo a configuração dia/noite do próprio veículo. Você também pode alterar essa opção na tela do carro.",
                 color = DashColors.Muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(start = 4.dp),
             )
 
-            SectionLabel("Android Auto tiles") {
+            SectionLabel("Indicadores do Android Auto") {
                 if (s.carTiles != DEFAULT_CAR_TILES) {
                     Text(
-                        "Reset",
+                        "Restaurar",
                         color = DashColors.Accent,
                         style = MaterialTheme.typography.labelLarge,
                         modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { onCarTiles(DEFAULT_CAR_TILES) }
@@ -228,16 +228,16 @@ fun ProfileScreen(
             }
             CarTilesPicker(s, onCarTiles)
             Text(
-                "Pick up to $MAX_CAR_TILES tiles for the car screen, shown beside the RPM and speed gauges in this order. " +
-                    "Tap a tile to add or remove it; use the arrow to move it up. Smaller car screens show only the first few. " +
-                    "With no tiles, the gauges fill the screen.",
+                "Escolha até $MAX_CAR_TILES indicadores para a tela do veículo. Eles serão exibidos ao lado dos medidores de RPM e velocidade, nesta ordem. " +
+                    "Toque em um indicador para adicioná-lo ou removê-lo. Use a seta para movê-lo para cima. Telas menores exibem apenas os primeiros indicadores. " +
+                    "Sem indicadores adicionais, os medidores ocupam toda a tela.",
                 color = DashColors.Muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(start = 4.dp),
             )
 
             Spacer(Modifier.height(4.dp))
-            GradientButton("Done", onClose, Modifier.fillMaxWidth())
+            GradientButton("Concluído", onClose, Modifier.fillMaxWidth())
             Text(
-                "Changes are saved automatically.",
+                "As alterações são salvas automaticamente.",
                 color = DashColors.Muted, style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
@@ -296,7 +296,7 @@ private fun CarTilesPicker(s: UiState, onCarTiles: (List<String>) -> Unit) {
                     )
                     if (unsupported) {
                         Text(
-                            if (key in MAF_TILE_KEYS) "Needs a MAF sensor, which this car doesn't report" else "Not reported by this car",
+                            if (key in MAF_TILE_KEYS) "Requer um sensor MAF, que não é informado por este veículo." else "Não informado por este veículo",
                             color = DashColors.Muted, style = MaterialTheme.typography.bodySmall)
                     }
                 }
@@ -312,7 +312,7 @@ private fun CarTilesPicker(s: UiState, onCarTiles: (List<String>) -> Unit) {
                             },
                         contentAlignment = Alignment.Center,
                     ) {
-                        Icon(Icons.Default.KeyboardArrowUp, contentDescription = "Move up", tint = DashColors.Muted)
+                        Icon(Icons.Default.KeyboardArrowUp, contentDescription = "Mover para cima", tint = DashColors.Muted)
                     }
                 }
             }
@@ -321,9 +321,9 @@ private fun CarTilesPicker(s: UiState, onCarTiles: (List<String>) -> Unit) {
 }
 
 private fun carTileLabel(key: String): String = when (key) {
-    VOLTAGE_KEY -> "Battery voltage"
-    FUEL_AVG_KEY -> "Trip fuel average"
-    FUEL_INSTANT_KEY -> "Instant fuel economy"
+    VOLTAGE_KEY -> "Tensão da bateria"
+    FUEL_AVG_KEY -> "Consumo médio da viagem"
+    FUEL_INSTANT_KEY -> "Consumo instantâneo"
     else -> Pid.entries.firstOrNull { it.name == key }?.label ?: key
 }
 
@@ -334,13 +334,13 @@ private fun ProfileHeader(p: Profile) {
         Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f)) {
             Text(
-                p.driverName.ifBlank { "Driver" },
+                p.driverName.ifBlank { "Motorista" },
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold,
             )
             Spacer(Modifier.height(2.dp))
             Text(
-                p.carTitle.ifBlank { "Add your car below" },
+                p.carTitle.ifBlank { "Cadastre seu veículo abaixo" },
                 color = if (p.carTitle.isBlank()) DashColors.Muted else DashColors.Accent,
                 fontWeight = FontWeight.SemiBold,
             )
@@ -361,7 +361,7 @@ private fun VinCard(s: UiState, onChange: (Profile) -> Unit, onReadVin: () -> Un
             when {
                 s.vinReading -> CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = DashColors.Accent)
                 connected -> Text(
-                    "Read from car",
+                    "Ler do veículo",
                     color = DashColors.Accent,
                     style = MaterialTheme.typography.labelLarge,
                     modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable(onClick = onReadVin).padding(6.dp),
@@ -369,7 +369,7 @@ private fun VinCard(s: UiState, onChange: (Profile) -> Unit, onReadVin: () -> Un
             }
         }
         Field(
-            "Vehicle identification number", p.vin,
+            "Número de identificação do veículo", p.vin,
             { v -> onChange(p.copy(vin = v.uppercase().filter { it in 'A'..'Z' || it in '0'..'9' }.take(17))) },
             capitalization = KeyboardCapitalization.Characters, monospace = true,
         )
@@ -379,11 +379,11 @@ private fun VinCard(s: UiState, onChange: (Profile) -> Unit, onReadVin: () -> Un
         if (carVin != null && carVin != p.vin) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("Car reports", color = DashColors.Muted, style = MaterialTheme.typography.labelSmall)
+                    Text("Informado pelo veículo", color = DashColors.Muted, style = MaterialTheme.typography.labelSmall)
                     Text(carVin, fontFamily = FontFamily.Monospace, fontSize = 13.sp)
                 }
                 Text(
-                    "Use",
+                    "Usar",
                     color = DashColors.Accent,
                     style = MaterialTheme.typography.labelLarge,
                     modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable { onChange(p.copy(vin = carVin)) }.padding(8.dp),
@@ -394,11 +394,11 @@ private fun VinCard(s: UiState, onChange: (Profile) -> Unit, onReadVin: () -> Un
         val info = Vin.decode(p.vin)
         when {
             p.vin.isEmpty() -> Text(
-                if (connected) "Tap “Read from car” or type it in." else "Connect to the car to read it automatically, or type it in.",
+                if (connected) "Toque em “Ler do veículo” ou digite o número." else "Conecte-se ao veículo para ler automaticamente ou digite o número.",
                 color = DashColors.Muted, style = MaterialTheme.typography.bodySmall,
             )
             info == null -> Text(
-                if (p.vin.length < 17) "${17 - p.vin.length} more characters" else "That doesn't look like a valid VIN.",
+                if (p.vin.length < 17) "${17 - p.vin.length} caracteres restantes" else "Este não parece ser um VIN válido.",
                 color = DashColors.Muted, style = MaterialTheme.typography.bodySmall,
             )
             else -> {
@@ -413,7 +413,7 @@ private fun VinCard(s: UiState, onChange: (Profile) -> Unit, onReadVin: () -> Un
                 )
                 if (fill != p) {
                     Text(
-                        "Fill make & year from VIN",
+                        "Preencher marca e ano pelo VIN",
                         color = DashColors.Accent,
                         style = MaterialTheme.typography.labelLarge,
                         modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable { onChange(fill) }.padding(vertical = 4.dp),
