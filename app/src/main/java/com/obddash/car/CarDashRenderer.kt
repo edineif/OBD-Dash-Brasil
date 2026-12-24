@@ -177,13 +177,13 @@ class CarDashRenderer(context: Context) {
 
         drawGauge(
             c, RectF(x1, top, x1 + size, top + size), rpm,
-            min = 0f, max = s.profile.rpmGaugeMax, step = 1000f, label = "Engine", unit = "rpm", divisor = 1000f,
+            min = 0f, max = s.profile.rpmGaugeMax, step = 1000f, label = "Motor", unit = "rpm", divisor = 1000f,
             redline = s.profile.redlineRpm,
         )
         drawGauge(
             c, RectF(x2, top, x2 + size, top + size), speed?.let { if (imperial) it * 0.621371f else it },
             min = 0f, max = if (imperial) 160f else 240f, step = if (imperial) 20f else 40f,
-            label = "Speed", unit = if (imperial) "mph" else "km/h", divisor = 1f, redline = null,
+            label = "Velocidade", unit = if (imperial) "mph" else "km/h", divisor = 1f, redline = null,
         )
         if (rows > 0 && tiles.height() > 0) drawTiles(c, tiles, d, s, chosen.take(cols * rows), cols, rows)
     }
@@ -192,12 +192,12 @@ class CarDashRenderer(context: Context) {
 
     private fun drawStatus(c: Canvas, r: RectF, d: Float, s: UiState, permissionMissing: Boolean) {
         val message = when {
-            permissionMissing -> "Open OBD Dash on your phone once to allow Bluetooth access."
-            s.conn == ConnState.Connecting -> s.message ?: "Connecting…"
-            s.conn == ConnState.Error -> s.message ?: "Couldn't connect to the adapter."
-            s.lastAddress == null -> "Open OBD Dash on your phone and connect to your adapter once. " +
-                "After that it connects automatically here. Or tap Demo."
-            else -> "Not connected. Tap Connect, or Demo to try it out."
+            permissionMissing -> "Abra o OBD Dash no celular para permitir o acesso ao Bluetooth."
+            s.conn == ConnState.Connecting -> s.message ?: "Conectando…"
+            s.conn == ConnState.Error -> s.message ?: "Não foi possível conectar ao adaptador."
+            s.lastAddress == null -> "Abra o OBD Dash no celular e conecte ao adaptador uma vez. " +
+                "Depois disso, a conexão será feita automaticamente aqui. Ou toque em Demonstração."
+            else -> "Não conectado. Toque em Conectar ou Demonstração para testar."
         }
         val dot = when (s.conn) {
             ConnState.Connecting -> amber
