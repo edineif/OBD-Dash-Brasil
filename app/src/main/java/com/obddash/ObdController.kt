@@ -87,10 +87,10 @@ data class CodesState(
 )
 
 /** Android Auto dashboard colours. [AUTO] follows the car's day/night signal (headlights / light sensor). */
-enum class CarTheme(val label: String) { AUTO("Auto"), DAY("Day"), NIGHT("Night") }
+enum class CarTheme(val label: String) { AUTO("Automático"), DAY("Dia"), NIGHT("Noite") }
 
 /** Phone app colours. [SYSTEM] follows the phone's dark-mode setting. */
-enum class AppTheme(val label: String) { SYSTEM("System"), LIGHT("Light"), DARK("Dark") }
+enum class AppTheme(val label: String) { SYSTEM("Sistema"), LIGHT("Claro"), DARK("Escuro") }
 
 data class UiState(
     val conn: ConnState = ConnState.Idle,
@@ -341,8 +341,8 @@ class ObdController(app: Application) {
             _state.update {
                 it.copy(
                     conn = ConnState.Connecting,
-                    message = if (reconnecting) "Connection lost. Reconnecting ($reconnectAttempt/$MAX_RECONNECTS)…"
-                    else "Connecting to $name…",
+                    message = if (reconnecting) "Conexão perdida. Reconectando ($reconnectAttempt/$MAX_RECONNECTS)…"
+                    else "Conectando a $name…",
                     deviceName = name,
                     demo = false, values = emptyMap(), voltage = null, protocol = null,
                     codes = if (reconnecting) it.codes else CodesState(),
@@ -353,7 +353,7 @@ class ObdController(app: Application) {
             var reachedConnected = false
             try {
                 val e = Elm327.connect(bt, device).also { elm = it }
-                _state.update { it.copy(message = "Talking to the car…") }
+                _state.update { it.copy(message = "Comunicando com o veículo…") }
                 val protocol = e.initialize()
                 val supportedCodes = e.supportedPids()
                 // If the car won't say what it supports, fall back to the dashboard set.
@@ -390,7 +390,7 @@ class ObdController(app: Application) {
                     _state.update {
                         it.copy(
                             conn = ConnState.Connecting, values = emptyMap(),
-                            message = "Connection lost. Reconnecting ($reconnectAttempt/$MAX_RECONNECTS)…",
+                            message = "Conexão perdida. Reconectando ($reconnectAttempt/$MAX_RECONNECTS)…",
                         )
                     }
                     delay(if (reconnectAttempt <= 3) 3_000L else 10_000L)
@@ -461,10 +461,10 @@ class ObdController(app: Application) {
         demoCodesCleared = false
         _state.update {
             it.copy(
-                conn = ConnState.Connected, demo = true, deviceName = "Demo", message = null,
-                protocol = "Simulated data", voltage = 14.1f, codes = CodesState(),
+                conn = ConnState.Connected, demo = true, deviceName = "Demonstração", message = null,
+                protocol = "Dados simulados", voltage = 14.1f, codes = CodesState(),
                 supported = Pid.entries.filter { p -> p.dashboard }.toSet() + DEMO_EXTRAS,
-                rawSupported = DEMO_RAW.keys.sorted(), rawValues = DEMO_RAW, adapterVersion = "Demo adapter",
+                rawSupported = DEMO_RAW.keys.sorted(), rawValues = DEMO_RAW, adapterVersion = "Adaptador de demonstração",
                 carVin = DEMO_VIN,
             )
         }
@@ -688,7 +688,7 @@ class ObdController(app: Application) {
             } catch (c: CancellationException) {
                 throw c
             } catch (t: Throwable) {
-                setCodes { it.copy(loading = false, error = "Couldn't read codes: ${friendlyError(t)}") }
+                setCodes { it.copy(loading = false, error = "Não foi possível ler os códigos: ${friendlyError(t)}") }
             }
         }
     }
@@ -698,7 +698,7 @@ class ObdController(app: Application) {
         if (s.conn != ConnState.Connected || s.codes.loading) return
         if (s.demo) {
             demoCodesCleared = true
-            _state.update { it.copy(codes = demoCodes().copy(info = "Codes cleared.")) }
+            _state.update { it.copy(codes = demoCodes().copy(info = "Códigos apagados.")) }
             return
         }
         val e = elm ?: return
@@ -709,13 +709,13 @@ class ObdController(app: Application) {
                 delay(1500) // give the ECU a moment before re-reading
                 val fresh = readAllCodes(e)
                 setCodes {
-                    if (ok) fresh.copy(info = "Codes cleared. If a fault is still present, the code will come back.")
-                    else fresh.copy(error = "The car refused to clear the codes. Try with the engine off and the ignition on.")
+                    if (ok) fresh.copy(info = "Códigos apagados. Se a falha ainda estiver presente, o código voltará.")
+                    else fresh.copy(error = "O veículo não permitiu apagar os códigos. Tente com o motor desligado e a ignição ligada.")
                 }
             } catch (c: CancellationException) {
                 throw c
             } catch (t: Throwable) {
-                setCodes { it.copy(loading = false, error = "Couldn't clear codes: ${friendlyError(t)}") }
+                setCodes { it.copy(loading = false, error = "Não foi possível apagar os códigos: ${friendlyError(t)}") }
             }
         }
     }
@@ -748,10 +748,10 @@ class ObdController(app: Application) {
     // ---------------------------------------------------------------- helpers
 
     private fun friendlyError(t: Throwable): String = when (t) {
-        is SecurityException -> "Bluetooth permission was denied."
+        is SecurityException -> "A permissão do Bluetooth foi negada."
         is EcuNotRespondingException -> t.message!!
-        is IOException -> "Lost connection to the adapter. Make sure it's plugged in, the ignition is on, " +
-            "and no other app is connected to it."
+        is IOException -> "Conexão perdida com o adaptador. Verifique se ele está conectado, se a ignição está ligada e se " +
+            "nenhum outro aplicativo está conectado a ele."
         else -> t.message ?: t.javaClass.simpleName
     }
 
