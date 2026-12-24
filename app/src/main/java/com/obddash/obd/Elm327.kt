@@ -18,7 +18,7 @@ import java.util.UUID
 import kotlin.concurrent.thread
 
 class EcuNotRespondingException : IOException(
-    "The adapter is connected, but the car didn't answer. Turn the ignition ON (or start the engine) and try again."
+    "O adaptador está conectado, mas o veículo não respondeu. Ligue a ignição (ou dê partida no motor) e tente novamente."
 )
 
 /** Talks to an ELM327-compatible adapter over a Bluetooth Classic serial (SPP) socket. */
@@ -42,7 +42,7 @@ class Elm327 private constructor(private val socket: BluetoothSocket) : Closeabl
     private val reader = thread(isDaemon = true, name = "elm327-reader") {
         val buf = ByteArray(256)
         val sb = StringBuilder()
-        var error: IOException = IOException("Adapter closed the connection")
+        var error: IOException = IOException("O adaptador encerrou a conexão")
         try {
             while (true) {
                 val n = input.read(buf)
@@ -58,7 +58,7 @@ class Elm327 private constructor(private val socket: BluetoothSocket) : Closeabl
                 }
             }
         } catch (e: IOException) {
-            error = IOException("Lost connection to the adapter", e)
+            error = IOException("Conexão com o adaptador perdida", e)
         } finally {
             replies.close(error)
         }
@@ -80,7 +80,7 @@ class Elm327 private constructor(private val socket: BluetoothSocket) : Closeabl
         val reply = withTimeoutOrNull(timeoutMs) { replies.receive() }
         if (reply == null) {
             if (++consecutiveTimeouts >= MAX_SILENT_COMMANDS) {
-                throw IOException("The adapter stopped responding")
+                throw IOException("O adaptador parou de responder")
             }
             return@withLock ""
         }
@@ -103,7 +103,7 @@ class Elm327 private constructor(private val socket: BluetoothSocket) : Closeabl
         // Protocol numbers 6–9 (and A–C on STN chips) are CAN, which formats DTC replies differently.
         val number = send("ATDPN").trim().removePrefix("A").take(1)
         isCan = number in setOf("6", "7", "8", "9", "A", "B", "C")
-        return send("ATDP").removePrefix("AUTO,").trim().ifEmpty { "Unknown protocol" }
+        return send("ATDP").removePrefix("AUTO,").trim().ifEmpty { "Protocolo desconhecido" }
     }
 
     var isCan: Boolean = true
