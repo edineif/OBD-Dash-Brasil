@@ -61,9 +61,9 @@ fun SensorsScreen(s: UiState) {
         Column(Modifier.fillMaxSize().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Box(Modifier.widthIn(max = 720.dp)) {
                 DashCard {
-                    Text("All sensors", fontWeight = FontWeight.SemiBold)
+                    Text("Todos os sensores", fontWeight = FontWeight.SemiBold)
                     Text(
-                        "Connect to your adapter on the Live tab (or start demo mode) to see every reading the car reports.",
+                        "Conecte o adaptador na aba Ao vivo (ou inicie o modo de demonstração) para ver todas as leituras informadas pelo veículo.",
                         color = DashColors.Muted,
                     )
                 }
@@ -88,11 +88,11 @@ fun SensorsScreen(s: UiState) {
             OutlinedTextField(
                 value = filter,
                 onValueChange = { filter = it },
-                placeholder = { Text("Filter sensors") },
+                placeholder = { Text("Filtrar sensores") },
                 leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                 trailingIcon = {
                     if (filter.isNotEmpty()) {
-                        IconButton(onClick = { filter = "" }) { Icon(Icons.Default.Clear, contentDescription = "Clear filter") }
+                        IconButton(onClick = { filter = "" }) { Icon(Icons.Default.Clear, contentDescription = "Limpar filtro") }
                     }
                 },
                 singleLine = true,
@@ -108,7 +108,7 @@ fun SensorsScreen(s: UiState) {
         if (sections.isEmpty()) {
             item(key = "empty") {
                 Text(
-                    "No sensors match \"$filter\".",
+                    "Nenhum sensor corresponde a \"$filter\".",
                     color = DashColors.Muted,
                     modifier = Modifier.padding(24.dp),
                 )
@@ -144,8 +144,8 @@ fun SensorsScreen(s: UiState) {
         }
         item(key = "footer") {
             Text(
-                "RPM, speed and throttle refresh every cycle and the dashboard sensors refresh next. " +
-                    "Everything else takes turns in the background, so those readings can be a few seconds old.",
+                "RPM, velocidade e posição do acelerador são atualizados a cada ciclo; os sensores do painel são atualizados em seguida. " +
+                    "Os demais dados são consultados alternadamente em segundo plano, por isso algumas leituras podem estar alguns segundos desatualizadas.",
                 color = DashColors.Muted,
                 style = MaterialTheme.typography.bodySmall,
                 textAlign = TextAlign.Center,
@@ -194,14 +194,14 @@ private fun pidLabel(code: Int) = "01 %02X".format(code)
 
 private fun buildSections(s: UiState): List<Section> {
     val adapter = listOfNotNull(
-        s.adapterVersion?.let { SensorRow("adapter", "Adapter", null, it, "", raw = true) },
-        s.protocol?.let { SensorRow("protocol", "Protocol", null, it, "", raw = true) },
+        s.adapterVersion?.let { SensorRow("adapter", "Adaptador", null, it, "", raw = true) },
+        s.protocol?.let { SensorRow("protocol", "Protocolo", null, it, "", raw = true) },
         SensorRow(
-            "vin", "Vehicle identification number", "09 02",
-            s.carVin ?: if (s.vinReading) "reading…" else "--", "", raw = true,
+            "vin", "Número de identificação do veículo (VIN)", "09 02",
+            s.carVin ?: if (s.vinReading) "lendo…" else "--", "", raw = true,
         ),
-        SensorRow("atrv", "Battery voltage (at adapter)", "AT RV", s.voltage?.let { "%.1f".format(it) } ?: "--", "V"),
-        if (!s.demo) SensorRow("rate", "Readings per second", null, "%.1f".format(s.readingsPerSec), "") else null,
+        SensorRow("atrv", "Tensão da bateria (no adaptador)", "AT RV", s.voltage?.let { "%.1f".format(it) } ?: "--", "V"),
+        if (!s.demo) SensorRow("rate", "Leituras por segundo", null, "%.1f".format(s.readingsPerSec), "") else null,
     )
 
     // Enum order keeps related sensors together (dashboard, fuel, O2, air, emissions, engine, counters).
@@ -222,8 +222,8 @@ private fun buildSections(s: UiState): List<Section> {
     }
 
     return listOf(
-        Section("Adapter", adapter),
-        Section("Sensors", sensors),
-        Section("Other data (raw bytes)", raw),
+        Section("Adaptador", adapter),
+        Section("Sensores", sensors),
+        Section("Outros dados (bytes brutos)", raw),
     )
 }
