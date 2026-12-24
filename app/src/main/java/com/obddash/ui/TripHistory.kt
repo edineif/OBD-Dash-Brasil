@@ -53,7 +53,7 @@ import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 
-private enum class Period(val label: String) { WEEK("Week"), MONTH("Month"), YEAR("Year"), ALL("All") }
+private enum class Period(val label: String) { WEEK("Semana"), MONTH("Mês"), YEAR("Ano"), ALL("Tudo") }
 
 /** A stretch of time split into chart buckets. Times are epoch ms; [bucketStarts] has one extra end entry. */
 private class Range(val title: String, val bucketStarts: List<Long>, val bucketLabels: List<String>, val unitLabel: String) {
@@ -96,7 +96,7 @@ fun TripHistory(trips: List<Trip>, profile: Profile, imperial: Boolean) {
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                "OVERVIEW", color = DashColors.Accent, style = MaterialTheme.typography.labelSmall,
+                "RESUMO", color = DashColors.Accent, style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f),
             )
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -128,7 +128,7 @@ fun TripHistory(trips: List<Trip>, profile: Profile, imperial: Boolean) {
             )
             Spacer(Modifier.width(12.dp))
             Text(
-                "${t.count} ${if (t.count == 1) "trip" else "trips"} · ${Fmt.duration(t.moving)} driving",
+                "${t.count} ${if (t.count == 1) "viagem" else "viagens"} · ${Fmt.duration(t.moving)} dirigindo",
                 color = DashColors.Muted, style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.padding(bottom = 6.dp),
             )
@@ -138,29 +138,29 @@ fun TripHistory(trips: List<Trip>, profile: Profile, imperial: Boolean) {
             t.perBucket, t.perBucketCount, range.bucketLabels, range.bucketNames, imperial, selected,
         ) { i -> selected = if (selected == i) null else i }
         Text(
-            if (selected == null) "Distance per ${range.unitLabel} · tap a bar for details" else "Tap the bar again to clear",
+            if (selected == null) "Distância por ${if (range.unitLabel == "day") "dia" else "mês"} · toque em uma barra para ver detalhes" else "Toque novamente na barra para limpar",
             color = DashColors.Muted, style = MaterialTheme.typography.labelSmall,
             modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center,
         )
 
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            HistoryStat("Fuel used*", Fmt.fuel(t.fuel, imperial), Modifier.weight(1f))
-            HistoryStat("Fuel cost*", t.cost?.let { Fmt.money(it, profile.currencySymbol) } ?: "--", Modifier.weight(1f))
-            HistoryStat("Economy*", Fmt.economy(t.litersPer100, imperial), Modifier.weight(1f))
+            HistoryStat("Combustível usado*", Fmt.fuel(t.fuel, imperial), Modifier.weight(1f))
+            HistoryStat("Custo do combustível*", t.cost?.let { Fmt.money(it, profile.currencySymbol) } ?: "--", Modifier.weight(1f))
+            HistoryStat("Consumo*", Fmt.economy(t.litersPer100, imperial), Modifier.weight(1f))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            HistoryStat("Avg score", t.avgScore?.let { "%.0f".format(it) } ?: "--", Modifier.weight(1f))
+            HistoryStat("Pontuação média", t.avgScore?.let { "%.0f".format(it) } ?: "--", Modifier.weight(1f))
             HistoryStat(
-                "Avg speed",
+                "Velocidade média",
                 if (t.moving > 0) Fmt.speed(t.distance / (t.moving / 3600.0), imperial) else "--",
                 Modifier.weight(1f),
             )
-            HistoryStat("Longest", t.longest?.let { Fmt.distance(it, imperial) } ?: "--", Modifier.weight(1f))
+            HistoryStat("Mais longa", t.longest?.let { Fmt.distance(it, imperial) } ?: "--", Modifier.weight(1f))
         }
         val notes = buildList {
-            add("*estimated from air flow")
-            if (profile.pricePerLiter == null && t.cost == null) add("set a fuel price in Profile to see costs")
-            if (trips.any { it.demo }) add("demo trips aren't counted")
+            add("*estimado pelo fluxo de ar")
+            if (profile.pricePerLiter == null && t.cost == null) add("defina o preço do combustível em Perfil para ver os custos")
+            if (trips.any { it.demo }) add("viagens de demonstração não são contabilizadas")
         }
         Text(notes.joinToString("; "), color = DashColors.Muted, style = MaterialTheme.typography.labelSmall)
     }
@@ -188,7 +188,7 @@ private fun DistanceBars(
     Column {
         // Caption: max by default; the tapped bucket's name and trip count once a bar is selected.
         Text(
-            selected?.let { i -> "${names[i]} · ${counts[i]} ${if (counts[i] == 1) "trip" else "trips"}" }
+            selected?.let { i -> "${names[i]} · ${counts[i]} ${if (counts[i] == 1) "viagem" else "viagens"}" }
                 ?: if (max > 0) "max ${Fmt.distance(max, imperial)}" else "",
             color = if (selected != null) DashColors.Accent else DashColors.Muted,
             style = MaterialTheme.typography.labelSmall,
@@ -285,7 +285,7 @@ private fun NavArrow(left: Boolean, enabled: Boolean, onClick: () -> Unit) {
     ) {
         Icon(
             if (left) Icons.AutoMirrored.Filled.KeyboardArrowLeft else Icons.AutoMirrored.Filled.KeyboardArrowRight,
-            contentDescription = if (left) "Previous" else "Next",
+            contentDescription = if (left) "Anterior" else "Próximo",
             tint = if (enabled) DashColors.Text else DashColors.Track,
         )
     }
@@ -366,8 +366,8 @@ private fun buildRange(period: Period, offset: Int, trips: List<Trip>): Range {
             cal.add(Calendar.WEEK_OF_YEAR, offset)
             val starts = (0..7).map { val c = cal.clone() as Calendar; c.add(Calendar.DAY_OF_MONTH, it); c.timeInMillis }
             val title = when (offset) {
-                0 -> "This week"
-                -1 -> "Last week"
+                0 -> "Esta semana"
+                -1 -> "Semana passada"
                 else -> "${fmt("d MMM", starts[0])} – ${fmt("d MMM yyyy", starts[7] - 1)}"
             }
             Range(title, starts, starts.dropLast(1).map { fmt("EEE", it).take(2) }, "day")
@@ -399,11 +399,11 @@ private fun buildRange(period: Period, offset: Int, trips: List<Trip>): Range {
                     // Label every month when they fit, else every third.
                     if (n <= 12 || i % 3 == 0) fmt("MMM", ms) else ""
                 }
-                Range("All time", starts, labels, "month")
+                Range("Todo o período", starts, labels, "month")
             } else {
                 val years = (first.get(Calendar.YEAR)..cal.get(Calendar.YEAR) + 1).toList()
                 val starts = years.map { y -> Calendar.getInstance().apply { clear(); set(y, Calendar.JANUARY, 1) }.timeInMillis }
-                Range("All time", starts, years.dropLast(1).map { "$it" }, "year")
+                Range("Todo o período", starts, years.dropLast(1).map { "$it" }, "year")
             }
         }
     }
