@@ -93,12 +93,12 @@ fun TripsScreen(s: UiState, logFile: (Long) -> File, onShare: (Trip) -> Unit, on
             item(key = "all-header") {
                 Row(itemModifier, verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = { showAll = false }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back to trips", tint = DashColors.Text)
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Voltar às viagens", tint = DashColors.Text)
                     }
                     Column {
-                        Text("All trips", style = MaterialTheme.typography.titleMedium)
+                        Text("Todas as viagens", style = MaterialTheme.typography.titleMedium)
                         Text(
-                            "${s.trips.size} trips, newest first",
+                            "${s.trips.size} viagens, da mais recente à mais antiga",
                             color = DashColors.Muted, style = MaterialTheme.typography.bodySmall,
                         )
                     }
@@ -119,10 +119,10 @@ fun TripsScreen(s: UiState, logFile: (Long) -> File, onShare: (Trip) -> Unit, on
         ) {
             item(key = "header") {
                 Column(itemModifier) {
-                    Text("Trips", style = MaterialTheme.typography.titleMedium)
+                    Text("Viagens", style = MaterialTheme.typography.titleMedium)
                     Text(
-                        "Trips are recorded automatically while you're connected. Each one keeps a " +
-                            "once-a-second data log you can export as a CSV file.",
+                        "As viagens são registradas automaticamente enquanto você está conectado. Cada uma mantém um " +
+                            "registro de dados feito a cada segundo, que você pode exportar como arquivo CSV.",
                         color = DashColors.Muted,
                         style = MaterialTheme.typography.bodySmall,
                     )
@@ -132,7 +132,7 @@ fun TripsScreen(s: UiState, logFile: (Long) -> File, onShare: (Trip) -> Unit, on
                 item(key = "recording") {
                     Box(itemModifier) {
                         DashCard(accent = DashColors.Red) {
-                            Text("Recording a trip · ${Fmt.distance(s.tripDistanceKm, s.imperial)} so far")
+                            Text("Viagem em andamento · ${Fmt.distance(s.tripDistanceKm, s.imperial)} percorridos")
                         }
                     }
                 }
@@ -145,18 +145,18 @@ fun TripsScreen(s: UiState, logFile: (Long) -> File, onShare: (Trip) -> Unit, on
             if (s.trips.isEmpty() && s.recordingTripId == null) {
                 item(key = "empty") {
                     Box(itemModifier) {
-                        DashCard { Text("No trips yet. Connect to your car and drive, and trips will show up here.") }
+                        DashCard { Text("Nenhuma viagem ainda. Conecte-se ao veículo e dirija. Suas viagens aparecerão aqui.") }
                     }
                 }
             } else if (s.trips.isNotEmpty()) {
                 item(key = "list-label") {
                     SectionLabel(
-                        if (s.trips.size > RECENT_TRIPS) "Recent trips · last $RECENT_TRIPS" else "Recent trips",
+                        if (s.trips.size > RECENT_TRIPS) "Viagens recentes · últimas $RECENT_TRIPS" else "Viagens recentes",
                         itemModifier,
                     ) {
                         if (s.trips.size > RECENT_TRIPS) {
                             Text(
-                                "See all",
+                                "Ver todas",
                                 color = DashColors.Accent,
                                 style = MaterialTheme.typography.labelLarge,
                                 modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { showAll = true }
@@ -169,7 +169,7 @@ fun TripsScreen(s: UiState, logFile: (Long) -> File, onShare: (Trip) -> Unit, on
             tripItems(recent)
             if (s.trips.size > RECENT_TRIPS) {
                 item(key = "show-all") {
-                    GhostButton("Show all ${s.trips.size} trips", { showAll = true }, itemModifier)
+                    GhostButton("Mostrar todas as ${s.trips.size} viagens", { showAll = true }, itemModifier)
                 }
             }
         }
@@ -178,23 +178,23 @@ fun TripsScreen(s: UiState, logFile: (Long) -> File, onShare: (Trip) -> Unit, on
     pendingDelete?.let { trip ->
         AlertDialog(
             onDismissRequest = { pendingDelete = null },
-            title = { Text("Delete this trip?") },
-            text = { Text("The trip summary and its data log will be removed.") },
+            title = { Text("Excluir esta viagem?") },
+            text = { Text("O resumo da viagem e seu registro de dados serão removidos.") },
             confirmButton = {
                 TextButton(onClick = {
                     onDelete(trip.id)
                     pendingDelete = null
                     if (openId == trip.id) openId = null
                 }) {
-                    Text("Delete", color = DashColors.Red)
+                    Text("Excluir", color = DashColors.Red)
                 }
             },
-            dismissButton = { TextButton(onClick = { pendingDelete = null }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { pendingDelete = null }) { Text("Cancelar") } },
         )
     }
 }
 
-/** How many trips the Trips tab lists before "Show all". */
+/** How many trips the Trips tab lists before "Mostrar todas". */
 private const val RECENT_TRIPS = 20
 
 @Composable
@@ -221,35 +221,35 @@ private fun TripCard(
                 Text(Fmt.duration(trip.durationSeconds), color = DashColors.Muted, style = MaterialTheme.typography.bodySmall)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                trip.score?.let { Pill("Score ${it.score}", scoreTint(it.score)) }
+                trip.score?.let { Pill("Pontuação ${it.score}", scoreTint(it.score)) }
                 when {
-                    recording -> Pill("Recording", DashColors.Red)
-                    trip.demo -> Pill("Demo", DashColors.Muted)
+                    recording -> Pill("Gravando", DashColors.Red)
+                    trip.demo -> Pill("Demonstração", DashColors.Muted)
                 }
             }
         }
         Row {
-            Stat("Distance", Fmt.distance(distance, imperial), Modifier.weight(1f))
-            Stat("Avg speed", Fmt.speed(trip.avgSpeedKmh, imperial), Modifier.weight(1f))
-            Stat("Max speed", Fmt.speed(trip.maxSpeedKmh.toDouble(), imperial), Modifier.weight(1f))
+            Stat("Distância", Fmt.distance(distance, imperial), Modifier.weight(1f))
+            Stat("Velocidade média", Fmt.speed(trip.avgSpeedKmh, imperial), Modifier.weight(1f))
+            Stat("Velocidade máxima", Fmt.speed(trip.maxSpeedKmh.toDouble(), imperial), Modifier.weight(1f))
         }
         Row {
-            Stat("Fuel used*", Fmt.fuel(trip.fuelLiters, imperial), Modifier.weight(1f))
-            Stat("Economy*", Fmt.economy(trip.litersPer100Km, imperial), Modifier.weight(1f))
+            Stat("Combustível usado*", Fmt.fuel(trip.fuelLiters, imperial), Modifier.weight(1f))
+            Stat("Consumo*", Fmt.economy(trip.litersPer100Km, imperial), Modifier.weight(1f))
             val cost = trip.cost(profile.pricePerLiter)
-            if (cost != null) Stat("Cost*", Fmt.money(cost, profile.currencySymbol), Modifier.weight(1f))
-            else Stat("Max RPM", "%.0f".format(trip.maxRpm), Modifier.weight(1f))
+            if (cost != null) Stat("Custo*", Fmt.money(cost, profile.currencySymbol), Modifier.weight(1f))
+            else Stat("RPM máximo", "%.0f".format(trip.maxRpm), Modifier.weight(1f))
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                "*estimated from air flow, assuming ${trip.fuelLabel.lowercase()}",
+                "*estimado pelo fluxo de ar, considerando ${trip.fuelLabel.lowercase()}",
                 color = DashColors.Muted,
                 style = MaterialTheme.typography.labelSmall,
                 modifier = Modifier.weight(1f),
             )
-            TextButton(onClick = onOpen) { Text("Details") }
-            TextButton(onClick = onShare) { Text("Export CSV") }
-            if (!recording) TextButton(onClick = onDelete) { Text("Delete", color = DashColors.Muted) }
+            TextButton(onClick = onOpen) { Text("Detalhes") }
+            TextButton(onClick = onShare) { Text("Exportar CSV") }
+            if (!recording) TextButton(onClick = onDelete) { Text("Excluir", color = DashColors.Muted) }
         }
     }
 }
