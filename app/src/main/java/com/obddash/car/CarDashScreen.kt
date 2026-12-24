@@ -93,20 +93,20 @@ class CarDashScreen(carContext: CarContext) : Screen(carContext), SurfaceCallbac
             val count = s.codes.stored.size + s.codes.pending.size
             strip.addAction(
                 Action.Builder()
-                    .setTitle(if (count > 0) "Codes ($count)" else "Codes")
+                    .setTitle(if (count > 0) "Códigos ($count)" else "Códigos")
                     .setOnClickListener { screenManager.push(CodesCarScreen(carContext)) }
                     .build()
             )
         } else if (s.conn != ConnState.Connecting) {
             strip.addAction(
                 Action.Builder()
-                    .setTitle("Connect")
+                    .setTitle("Conectar")
                     .setOnClickListener { onConnectClicked() }
                     .build()
             )
             strip.addAction(
                 Action.Builder()
-                    .setTitle("Demo")
+                    .setTitle("Demonstração")
                     .setOnClickListener { controller.startDemo() }
                     .build()
             )
@@ -129,12 +129,12 @@ class CarDashScreen(carContext: CarContext) : Screen(carContext), SurfaceCallbac
     private fun onConnectClicked() {
         permissionOk = hasPermission()
         if (!permissionOk) {
-            CarToast.makeText(carContext, "Open OBD Dash on your phone to allow Bluetooth", CarToast.LENGTH_LONG).show()
+            CarToast.makeText(carContext, "Abra o OBD Dash no celular para permitir o acesso ao Bluetooth", CarToast.LENGTH_LONG).show()
             return
         }
         controller.refreshDevices()
         if (!controller.connectLastIfIdle()) {
-            CarToast.makeText(carContext, "Connect to your adapter once from the phone app first", CarToast.LENGTH_LONG).show()
+            CarToast.makeText(carContext, "Primeiro, conecte-se ao adaptador pelo aplicativo no celular", CarToast.LENGTH_LONG).show()
         }
     }
 
