@@ -1,18 +1,18 @@
 package com.obddash.obd
 
-/** One emissions self-test ("readiness monitor") and whether it has finished since codes were last cleared. */
+/** Um autoteste de emissões ("monitor de prontidão") e se foi concluído desde a última limpeza dos códigos. */
 data class Monitor(val name: String, val complete: Boolean, val continuous: Boolean)
 
 /**
- * Mode 01 PID 01, "monitor status since DTCs cleared": check-engine light, stored code count,
- * and the readiness monitors an emissions inspection looks at.
+ * Modo 01 PID 01, "status dos monitores desde a limpeza dos DTCs": luz de avaria do motor,
+ * quantidade de códigos armazenados e monitores de prontidão verificados em uma inspeção de emissões.
  */
 data class Readiness(
     val milOn: Boolean,
     val dtcCount: Int,
-    /** Compression ignition (diesel): the non-continuous monitor bits mean different tests. */
+    /** Ignição por compressão (diesel): os bits dos monitores não contínuos representam testes diferentes. */
     val diesel: Boolean,
-    /** Only the monitors this car supports. */
+    /** Somente os monitores compatíveis com este veículo. */
     val monitors: List<Monitor>,
 ) {
     val incomplete: List<Monitor> get() = monitors.filterNot { it.complete }
@@ -20,22 +20,23 @@ data class Readiness(
     val allComplete: Boolean get() = monitors.isNotEmpty() && incomplete.isEmpty()
 
     companion object {
-        private val CONTINUOUS = listOf("Misfire", "Fuel system", "Components")
+        private val CONTINUOUS = listOf("Falhas de combustão", "Sistema de combustível", "Componentes")
 
-        /** Bit 0 → 7 of bytes C (supported) and D (incomplete). Null = reserved bit. */
+        /** Bits 0 a 7 dos bytes C (compatíveis) e D (incompletos). Null = bit reservado. */
         private val SPARK = listOf(
-            "Catalyst", "Heated catalyst", "Evaporative system", "Secondary air system",
-            "A/C refrigerant", "Oxygen sensor", "Oxygen sensor heater", "EGR system",
+            "Catalisador", "Catalisador aquecido", "Sistema evaporativo", "Sistema de injeção de ar secundário",
+            "Refrigerante do ar-condicionado", "Sensor de oxigênio", "Aquecedor do sensor de oxigênio", "Sistema EGR",
         )
         private val COMPRESSION = listOf(
-            "NMHC catalyst", "NOx / SCR aftertreatment", null, "Boost pressure",
-            null, "Exhaust gas sensor", "Particulate filter", "EGR / VVT system",
+            "Catalisador de NMHC", "Pós-tratamento de NOx / SCR", null, "Pressão de sobrealimentação",
+            null, "Sensor de gases de escape", "Filtro de partículas", "Sistema EGR / VVT",
         )
 
         /**
-         * Decodes one or more PID 01 replies (one per ECU that answered). Replies are merged:
-         * a monitor counts as supported if any ECU supports it, and incomplete if any ECU
-         * that supports it hasn't finished it. Returns null if no reply had all 4 bytes.
+         * Decodifica uma ou mais respostas do PID 01 (uma por central eletrônica que respondeu).
+         * As respostas são combinadas: um monitor é considerado compatível se qualquer central o
+         * oferecer, e incompleto se alguma central compatível ainda não o tiver concluído.
+         * Retorna null se nenhuma resposta tiver os 4 bytes necessários.
          */
         fun parse(replies: List<IntArray>): Readiness? {
             val full = replies.filter { it.size >= 4 }
@@ -45,7 +46,7 @@ data class Readiness(
             val diesel = full.any { it[1] and 0x08 != 0 }
 
             val monitors = mutableListOf<Monitor>()
-            // Byte B: bits 0–2 supported, bits 4–6 incomplete.
+            // Byte B: bits 0–2 indicam suporte; bits 4–6 indicam testes incompletos.
             CONTINUOUS.forEachIndexed { bit, name ->
                 val supporting = full.filter { it[1] and (1 shl bit) != 0 }
                 if (supporting.isNotEmpty()) {
@@ -53,7 +54,7 @@ data class Readiness(
                     monitors += Monitor(name, complete, continuous = true)
                 }
             }
-            // Bytes C (supported) and D (incomplete).
+            // Bytes C (suporte) e D (incompletos).
             (if (diesel) COMPRESSION else SPARK).forEachIndexed { bit, name ->
                 if (name == null) return@forEachIndexed
                 val supporting = full.filter { it[2] and (1 shl bit) != 0 }
@@ -65,7 +66,7 @@ data class Readiness(
             return Readiness(milOn, dtcCount, diesel, monitors)
         }
 
-        /** Parses a hex string like "81 07 65 04" (as stored in demo/raw values). */
+        /** Analisa uma string hexadecimal, como "81 07 65 04" (usada nos valores de demonstração/brutos). */
         fun parseHex(hex: String): Readiness? {
             val bytes = hex.trim().split(Regex("\\s+")).mapNotNull { it.toIntOrNull(16) }.toIntArray()
             return parse(listOf(bytes))
