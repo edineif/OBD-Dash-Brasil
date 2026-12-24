@@ -38,45 +38,45 @@ class CodesCarScreen(carContext: CarContext) : Screen(carContext) {
     override fun onGetTemplate(): Template {
         val s = controller.state.value
         val c = s.codes
-        val builder = ListTemplate.Builder().setTitle("Trouble codes").setHeaderAction(Action.BACK)
+        val builder = ListTemplate.Builder().setTitle("Códigos de falha").setHeaderAction(Action.BACK)
 
         if (c.loading) return builder.setLoading(true).build()
 
         val list = ItemList.Builder()
         if (s.conn != ConnState.Connected) {
-            list.setNoItemsMessage("Not connected to the car")
+            list.setNoItemsMessage("Não conectado ao veículo")
         } else {
-            val mil = when (c.milOn) { true -> "ON"; false -> "OFF"; null -> "unknown" }
+            val mil = when (c.milOn) { true -> "ACESO"; false -> "APAGADO"; null -> "desconhecido" }
             list.addItem(
                 Row.Builder()
-                    .setTitle("Check engine light: $mil")
-                    .addText("${c.storedCount ?: c.stored.size} stored · ${c.pending.size} pending")
+                    .setTitle("Luz de avaria do motor: $mil")
+                    .addText("${c.storedCount ?: c.stored.size} registrados · ${c.pending.size} pendentes")
                     .build()
             )
             c.readiness?.takeIf { it.monitors.isNotEmpty() }?.let { r ->
                 list.addItem(
                     Row.Builder()
-                        .setTitle("Emissions readiness: ${r.completeCount} of ${r.monitors.size} complete")
+                        .setTitle("Prontidão de emissões: ${r.completeCount} de ${r.monitors.size} concluídos")
                         .addText(
-                            if (r.allComplete) "All monitors complete"
-                            else "Not ready: " + r.incomplete.joinToString(", ") { it.name }
+                            if (r.allComplete) "Todos os monitores concluídos"
+                            else "Não concluído: " + r.incomplete.joinToString(", ") { it.name }
                         )
                         .build()
                 )
             }
-            c.error?.let { list.addItem(Row.Builder().setTitle("Error").addText(it).build()) }
+            c.error?.let { list.addItem(Row.Builder().setTitle("Erro").addText(it).build()) }
             if (c.read && c.stored.isEmpty() && c.pending.isEmpty()) {
-                list.addItem(Row.Builder().setTitle("No trouble codes").addText("No stored or pending faults").build())
+                list.addItem(Row.Builder().setTitle("Nenhum código de falha").addText("Nenhuma falha registrada ou pendente").build())
             }
-            c.stored.forEach { list.addItem(Row.Builder().setTitle("${it.code} · stored").addText(it.description).build()) }
-            c.pending.forEach { list.addItem(Row.Builder().setTitle("${it.code} · pending").addText(it.description).build()) }
+            c.stored.forEach { list.addItem(Row.Builder().setTitle("${it.code} · registrado").addText(it.description).build()) }
+            c.pending.forEach { list.addItem(Row.Builder().setTitle("${it.code} · pendente").addText(it.description).build()) }
         }
 
         return builder
             .setSingleList(list.build())
             .setActionStrip(
                 ActionStrip.Builder()
-                    .addAction(Action.Builder().setTitle("Read again").setOnClickListener { controller.readCodes() }.build())
+                    .addAction(Action.Builder().setTitle("Ler novamente").setOnClickListener { controller.readCodes() }.build())
                     .build()
             )
             .build()
